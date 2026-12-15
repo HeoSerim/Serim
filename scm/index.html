@@ -27,7 +27,7 @@ dialog{border:0;border-radius:16px;padding:12px;max-width:94vw;max-height:94vh;c
 .certs>div{padding:8px 11.2px}.certs small{margin-top:6px}.certs>div:last-child small{line-height:1.32}
 @media(min-width:1081px){#top{padding-bottom:71px}.portrait{position:relative;top:-4px}}
 #awards li small{font-size:13px}
-.tile .notice img{object-fit:contain;object-position:center}.notice:after{content:'↗';border-radius:18px;font-size:12px;padding:5px 10px}#scholarships b{min-width:0;margin-right:8px}#scholarships small{margin-top:5px}#credits td:last-child{white-space:nowrap}#credits progress{max-width:50%}#credits+small{line-height:1.7}dialog.zoom img{min-width:min(92vw,820px)}@media(max-width:560px){#credits td:last-child{white-space:normal}#credits progress{max-width:100%}}.service{margin:0 0 16px;font-weight:600}.service strong{color:#b42369}@media(max-width:360px){#top .metrics{gap:6px}#top .orb{width:82px;height:82px}}</style></head><body>
+.tile .notice img{object-fit:contain;object-position:center}.notice:after{content:'↗';border-radius:18px;font-size:12px;padding:5px 10px}#scholarships b{min-width:0;margin-right:8px}#scholarships small{margin-top:5px}#credits td:last-child{white-space:nowrap}#credits progress{max-width:50%}#credits+small{line-height:1.7}dialog.zoom img{min-width:min(92vw,820px)}@media(max-width:560px){#credits td:last-child{white-space:normal}#credits progress{max-width:100%}}.service{margin:0 0 16px;font-weight:600}.service strong{color:#b42369}@media(max-width:360px){#top .metrics{gap:6px}#top .orb{width:82px;height:82px}}dialog [hidden]{display:none!important}#galleryTitle{display:block;text-align:center;font-size:15px;padding:2px 0 10px;max-width:86vw;margin:auto}dialog img{max-height:70vh}#close{margin-left:auto}</style></head><body>
 <header><div class="wrap"><a class="brand" href="#top">허<em>세림</em>의 물류 <em>성장</em> 스토리</a>
 <nav aria-label="주요 메뉴"><a href="#top">홈</a><a href="#activities">활동</a><a href="#credentials">어학·자격증</a><a href="#scholarships">장학금</a><a href="#awards">수상</a><a href="#academic">교과</a><a href="#projects">프로젝트</a><a href="#programs">프로그램</a><a href="#story">스토리</a><a href="#roadmap">목표</a></nav></div></header>
 <main><section id="top"><div>
@@ -69,7 +69,7 @@ dialog{border:0;border-radius:16px;padding:12px;max-width:94vw;max-height:94vh;c
 <div class="goal"><b>중기</b> — 시간대별 입고량과 처리량을 비교해, 차량이 늦어질 때 우선할 작업과 인력 배치 기준을 현장 담당자와 함께 정하겠습니다.</div>
 <div class="goal"><b>장기</b> — 입고 순서가 피킹과 출고 마감에 미치는 영향을 확인하고 공급사와 물류센터, 판매 채널 사이의 재고와 납기를 조율하겠습니다.</div></section>
 </main><footer><a href="#top" aria-label="맨 위로">© 2026 허세림</a></footer>
-<dialog aria-label="이미지 확대"><img alt=""><div class="row"><button id="prev">← 이전</button><span></span><button id="next">다음 →</button><button id="close">닫기 ×</button></div></dialog>
+<dialog aria-labelledby="galleryTitle"><strong id="galleryTitle"></strong><img alt=""><div class="row"><button id="prev">← 이전</button><span></span><button id="next">다음 →</button><button id="close">닫기 ×</button></div></dialog>
 <script src="./media.js"></script><script src="./posters.js"></script><script>
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
 const phrases=['현장에서 답을 찾는','데이터로 흐름을 읽는','작은 불편을 개선하는','공급망을 연결하는'];
@@ -88,11 +88,19 @@ all('.clubs,.steps').forEach(group=>{
 all('.letter').forEach(b=>{const details=b.parentElement.querySelector('details');b.onclick=()=>details.open=!details.open;details.addEventListener('toggle',()=>b.setAttribute('aria-expanded',String(details.open)))});
 function revealLinkedCard(){const e=document.getElementById(location.hash.slice(1));if(e&&e.classList.contains('tile'))e.querySelector('details').open=true}
 window.addEventListener('hashchange',revealLinkedCard);revealLinkedCard();
-const dlg=$('dialog'),slides=all('.gallery img,.cover img');let current=0;
+const dlg=$('dialog');let slides=[],current=0;
 function slide(i){dlg.classList.remove("zoom");dlg.scrollTop=dlg.scrollLeft=0;current=(i+slides.length)%slides.length;let img=slides[current];$('dialog img').src=img.src;$('dialog img').alt=img.alt;$('dialog span').textContent=(current+1)+' / '+slides.length}
-slides.forEach((img,i)=>img.parentElement.onclick=()=>{slide(i);dlg.showModal()});
+all('.tile').forEach(card=>{
+ const group=Array.from(card.querySelectorAll('.gallery img,.cover img'));
+ group.forEach((img,i)=>img.parentElement.onclick=()=>{
+   slides=group;
+   $('#galleryTitle').textContent=card.querySelector('summary').textContent;
+   all('#prev,#next,dialog span').forEach(control=>control.hidden=group.length<2);
+   slide(i);dlg.showModal();
+ });
+});
 $('#prev').onclick=()=>slide(current-1);$('#next').onclick=()=>slide(current+1);$('#close').onclick=()=>dlg.close();
 $('dialog img').onclick=()=>dlg.classList.toggle('zoom');
-dlg.onkeydown=e=>{if(e.key==='ArrowRight')slide(current+1);if(e.key==='ArrowLeft')slide(current-1)};
+dlg.onkeydown=e=>{if(slides.length<2)return;if(e.key==='ArrowRight')slide(current+1);if(e.key==='ArrowLeft')slide(current-1)};
 dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
 </script></body></html>
